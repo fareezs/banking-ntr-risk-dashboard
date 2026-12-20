@@ -1,0 +1,14 @@
+report_date,side,product_type,gl_balance_rm_m
+2026-09-30,Asset,AAA Corporate Sukuk,18000.0
+2026-09-30,Asset,Cash & BNM Reserves,20000.0
+2026-09-30,Asset,Corporate Term Loans,140000.0
+2026-09-30,Asset,Interbank Placements (<30D),10000.0
+2026-09-30,Asset,MGS & MGII Securities,62000.0
+2026-09-30,Asset,Residential Mortgages,182000.0
+2026-09-30,Asset,SME Fixed-Rate Financing,68000.0
+2026-09-30,Equity,CET1 & Tier 1 Capital,52000.0
+2026-09-30,Liability,Corporate Operational Deposits,92000.0
+2026-09-30,Liability,Retail CASA Deposits,130000.0
+2026-09-30,Liability,Retail Fixed Deposits,108000.0
+2026-09-30,Liability,Senior Medium-Term Notes,36000.0
+2026-09-30,Liability,Wholesale Unsecured Funding,82012.5

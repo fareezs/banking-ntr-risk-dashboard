@@ -1,0 +1,11 @@
+run_id,run_timestamp,check_id,check_name,dimension,severity,records_checked,records_failed,variance_rm_m,status,details
+RUN-DFFBD3B5,2026-12-19 13:56:45 UTC,DQ-01,Mandatory Field Completeness,Completeness,Critical,3950,2,0.0,FAIL,2 row(s) missing mandatory attributes (quarantined).
+RUN-DFFBD3B5,2026-12-19 13:56:45 UTC,DQ-02,Account ID Uniqueness,Uniqueness,Critical,3950,0,0.0,PASS,Zero duplicate account IDs per reporting date.
+RUN-DFFBD3B5,2026-12-19 13:56:45 UTC,DQ-03,Balance Sign & Coupon Range Validity,Validity,Critical,3950,1,-14.25,FAIL,1 row(s) with non-positive balance or invalid coupon (quarantined).
+RUN-DFFBD3B5,2026-12-19 13:56:45 UTC,DQ-04,Product Taxonomy Referential Integrity,Validity,Critical,3950,1,145.64,FAIL,1 row(s) with unmapped product_type (quarantined).
+RUN-DFFBD3B5,2026-12-19 13:56:45 UTC,DQ-05,Maturity vs. Repricing Date Consistency,Validity,High,3950,1,0.0,FAIL,1 row(s) where maturity_date < repricing/report date (quarantined).
+RUN-DFFBD3B5,2026-12-19 13:56:45 UTC,DQ-06,Basel Factor & HQLA Classification Bounds,Regulatory,High,3950,0,0.0,PASS,"All HQLA labels and LCR/NSFR factors within valid Basel III [0, 1] bounds."
+RUN-DFFBD3B5,2026-12-19 13:56:45 UTC,DQ-07,GL-to-Subledger Balance Reconciliation,Reconciliation,Critical,14,4,433.01,FAIL,4 product reconciliation break(s): Corporate Term Loans: RM-145.64m; LEGACY_UNMAPPED_FACILITY: RM+145.64m; SME Fixed-Rate Financing: RM-129.23m; Wholesale Unsecured Funding: RM-12.50m
+RUN-DFFBD3B5,2026-12-19 13:56:45 UTC,DQ-08,Balance Sheet Identity (Post-Quarantine),Reconciliation,High,3945,1,-639.54,WARN,"Assets RM499,360.46m vs L+E RM500,000.00m (diff RM-639.54m due to quarantined asset exceptions)."
+RUN-DFFBD3B5,2026-12-19 13:56:45 UTC,DQ-09,Basel III HQLA Level 2 Cap (<=40%),Regulatory,High,519,0,0.0,PASS,Haircutted Level 2 HQLA share is 15.67% (within <=40.0% Basel III cap).
+RUN-DFFBD3B5,2026-12-19 13:56:45 UTC,DQ-10,BNM Yield Curve Tenor & Rate Sanity,Completeness,Critical,10,0,0.0,PASS,All 10 MGS tenors (3M-20Y) present and positive (OPR=2.75%).

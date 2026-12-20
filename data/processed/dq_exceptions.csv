@@ -1,0 +1,6 @@
+account_id,report_date,side,product_type,customer_segment,currency,book_value_rm_m,coupon_rate_pct,rate_type,repricing_date,maturity_date,pass_through_beta,hqla_level,lcr_cashflow_type,lcr_factor,asf_factor,rsf_factor,dq_error_reason
+ACC-100641,2026-09-30,Asset,Residential Mortgages,Retail,MYR,162.2792,4.152,Floating,,2045-05-07,0.95,Non-HQLA,Inflow,0.02,0.0,0.65,DQ-01: Missing mandatory field (repricing_date/core key)
+ACC-100642,2026-09-30,Asset,Residential Mortgages,Retail,MYR,140.8207,4.373,Floating,,2032-12-21,0.95,Non-HQLA,Inflow,0.02,0.0,0.65,DQ-01: Missing mandatory field (repricing_date/core key)
+ACC-102161,2026-09-30,Asset,SME Fixed-Rate Financing,SME,MYR,-14.25,5.625,Fixed,2031-05-03,2031-05-03,1.0,Non-HQLA,Inflow,0.03,0.0,0.85,DQ-03: Negative/zero book balance or out-of-range coupon
+ACC-101541,2026-09-30,Asset,LEGACY_UNMAPPED_FACILITY,Corporate,MYR,145.6442,5.508,Floating,2027-05-03,2029-05-26,1.0,Non-HQLA,Inflow,0.04,0.0,0.85,DQ-04: Unmapped product_type missing Basel regulatory weights
+ACC-100341,2026-09-30,Asset,AAA Corporate Sukuk,Corporate,MYR,75.8174,4.391,Fixed,2032-12-20,2026-06-30,1.0,Level 2A,Not_Applicable,0.85,0.0,0.15,DQ-05: maturity_date precedes repricing_date or report_date

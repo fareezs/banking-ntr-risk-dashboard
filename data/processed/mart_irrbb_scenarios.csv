@@ -1,0 +1,7 @@
+report_date,scenario_id,scenario_name,short_shock_bps,long_shock_bps,base_eve_rm_m,shocked_eve_rm_m,delta_eve_rm_m,delta_eve_pct_tier1,delta_nii_12m_rm_m,outlier_threshold_pct,alert_status
+2026-09-30,S1,Parallel Up (+200 bps),200.0,200.0,43875.26,40318.22,-3557.04,-6.84,1471.01,-15.0,Green
+2026-09-30,S2,Parallel Down (-200 bps),-200.0,-200.0,43875.26,47948.43,4073.17,7.83,-1471.01,-15.0,Green
+2026-09-30,S3,Steepener (Short -150 / Long +150),-150.0,150.0,43875.26,41975.18,-1900.08,-3.65,-991.59,-15.0,Green
+2026-09-30,S4,Flattener (Short +150 / Long -150),150.0,-150.0,43875.26,45874.62,1999.36,3.84,991.59,-15.0,Green
+2026-09-30,S5,Short Rate Up (+250 bps),250.0,0.0,43875.26,43136.23,-739.03,-1.42,1745.71,-15.0,Green
+2026-09-30,S6,Short Rate Down (-250 bps),-250.0,0.0,43875.26,44644.0,768.74,1.48,-1745.71,-15.0,Green

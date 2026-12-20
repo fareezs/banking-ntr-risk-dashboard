@@ -1,0 +1,11 @@
+curve_date,tenor_label,tenor_years,yield_pct,opr_pct,data_source
+2026-11-05,3M,0.25,2.85,2.75,BNM_OpenAPI_Live_OPR + Benchmark_MGS_Spreads
+2026-11-05,6M,0.5,2.93,2.75,BNM_OpenAPI_Live_OPR + Benchmark_MGS_Spreads
+2026-11-05,1Y,1.0,3.01,2.75,BNM_OpenAPI_Live_OPR + Benchmark_MGS_Spreads
+2026-11-05,2Y,2.0,3.13,2.75,BNM_OpenAPI_Live_OPR + Benchmark_MGS_Spreads
+2026-11-05,3Y,3.0,3.23,2.75,BNM_OpenAPI_Live_OPR + Benchmark_MGS_Spreads
+2026-11-05,5Y,5.0,3.37,2.75,BNM_OpenAPI_Live_OPR + Benchmark_MGS_Spreads
+2026-11-05,7Y,7.0,3.51,2.75,BNM_OpenAPI_Live_OPR + Benchmark_MGS_Spreads
+2026-11-05,10Y,10.0,3.63,2.75,BNM_OpenAPI_Live_OPR + Benchmark_MGS_Spreads
+2026-11-05,15Y,15.0,3.77,2.75,BNM_OpenAPI_Live_OPR + Benchmark_MGS_Spreads
+2026-11-05,20Y,20.0,3.89,2.75,BNM_OpenAPI_Live_OPR + Benchmark_MGS_Spreads

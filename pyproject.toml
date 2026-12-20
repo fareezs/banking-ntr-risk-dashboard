@@ -1,0 +1,20 @@
+[project]
+name = "banking-ntr-risk-dashboard"
+version = "0.1.0"
+description = "Non-Traded Risk Reporting & Analytics Pipeline (Basel III LCR, NSFR, IRRBB, Data Validation & Management Reporting)"
+requires-python = ">=3.11"
+dependencies = [
+    "pandas>=2.2.0",
+    "numpy>=1.26.0",
+    "requests>=2.31.0",
+    "openpyxl>=3.1.2",
+    "matplotlib>=3.9.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
