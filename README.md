@@ -93,7 +93,9 @@ banking-ntr-risk-dashboard/
 │   ├── annotated/            # 4 annotated walkthrough snapshots for interview / ALCO review
 │   ├── Non_Traded_Risk_Management_Pack.xlsx       # 6-tab formatted Excel Management Pack
 │   ├── Non_Traded_Risk_Dashboard.pbix             # 4-page Power BI Desktop Dashboard
-│   └── Non_Traded_Risk_Interactive_Dashboard.html # Zero-dependency interactive HTML workbench
+│   └── Non_Traded_Risk_Interactive_Dashboard.html # Synced interactive HTML ALCO workbench
+├── index.html                # Cloudflare Pages live landing page & interactive ALCO workbench
+├── _headers                  # Cloudflare Pages security & caching headers
 ├── sql/
 │   ├── 01_schema.sql         # PostgreSQL / SQLite DDL
 │   └── 02_analytics_views.sql# BI-ready SQL reporting views
@@ -104,6 +106,7 @@ banking-ntr-risk-dashboard/
 │   ├── 04_risk_engine.py
 │   ├── 05_export_excel_pack.py
 │   ├── 06_generate_visuals.py
+│   ├── web_dashboard.py
 │   ├── build_powerbi_report.py
 │   └── run_pipeline.py
 ├── tests/
@@ -129,7 +132,13 @@ uv pip install pandas numpy requests openpyxl matplotlib pytest --python .venv\S
 ```
 
 ### Key Deliverables
-1. **[Non_Traded_Risk_Management_Pack.xlsx](outputs/Non_Traded_Risk_Management_Pack.xlsx)** — 6-tab formatted Management Committee Excel pack (`Executive_Summary`, `LCR_NSFR_Schedule`, `IRRBB_Repricing_Gap`, `IRRBB_Scenarios`, `DQ_Control_Log`, `GL_Reconciliation`).
-2. **[Non_Traded_Risk_Dashboard.pbix](outputs/Non_Traded_Risk_Dashboard.pbix)** — 4-page Power BI Desktop report (`ALCO Executive Snapshot`, `Liquidity Deep Dive`, `IRRBB Sensitivity & Repricing Gap`, `Data Quality & GL Controls`) backed by 6 validated CSV marts and 11 DAX measures.
-3. **[Non_Traded_Risk_Interactive_Dashboard.html](outputs/Non_Traded_Risk_Interactive_Dashboard.html)** — Self-contained 4-tab interactive ALCO HTML dashboard playable directly in any browser without Power BI Desktop.
+1. **[index.html](index.html)** — Cloudflare-Pages-ready executive landing page & live 4-tab ALCO workbench (also synced to [outputs/Non_Traded_Risk_Interactive_Dashboard.html](outputs/Non_Traded_Risk_Interactive_Dashboard.html)) featuring radial dark-mode wipe, rolling number odometers, live text decode, drag-lift KPI reordering, ALCO avatar fan-out, depth-stacked toasts, swipe triage actions, SVG checkmark draw, 3D depth carousel, and smooth delete collapse.
+2. **[Non_Traded_Risk_Management_Pack.xlsx](outputs/Non_Traded_Risk_Management_Pack.xlsx)** — 6-tab formatted Management Committee Excel pack (`Executive_Summary`, `LCR_NSFR_Schedule`, `IRRBB_Repricing_Gap`, `IRRBB_Scenarios`, `DQ_Control_Log`, `GL_Reconciliation`).
+3. **[Non_Traded_Risk_Dashboard.pbix](outputs/Non_Traded_Risk_Dashboard.pbix)** — 4-page Power BI Desktop report (`ALCO Executive Snapshot`, `Liquidity Deep Dive`, `IRRBB Sensitivity & Repricing Gap`, `Data Quality & GL Controls`) backed by 6 validated CSV marts and 11 DAX measures.
 4. **[tests/test_risk_and_controls.py](tests/test_risk_and_controls.py)** — 12 automated `pytest` tests verifying HQLA 15%/50% haircuts, 40%/15% caps, 75% inflow cap, NSFR, BCBS 15% Tier 1 $\Delta$EVE outlier flag, $\Delta$NII betas, GL break detection, and Pillar 3 overwrite protection.
+
+### Cloudflare Pages Deployment
+Connect this repository directly to **Cloudflare Pages** with:
+- **Framework preset:** `None`
+- **Build command:** *(leave blank)*
+- **Build output directory:** `/`
