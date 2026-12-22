@@ -2,7 +2,8 @@
 
 ![Python](https://img.shields.io/badge/Python-3.11%2B-0F2942?style=flat-square)
 ![Basel III](https://img.shields.io/badge/Framework-Basel%20III%20LCR%20%7C%20NSFR%20%7C%20BCBS%20d368-D99B00?style=flat-square)
-![Tests](https://img.shields.io/badge/pytest-12%2F12%20Passing-15803D?style=flat-square)
+[![CI](https://github.com/fareezs/banking-ntr-risk-dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/fareezs/banking-ntr-risk-dashboard/actions/workflows/ci.yml)
+![Tests](https://img.shields.io/badge/pytest-19%2F19%20Passing-15803D?style=flat-square)
 ![Outputs](https://img.shields.io/badge/Outputs-Power%20BI%20%7C%206--Tab%20Excel%20%7C%20HTML%20ALCO-3B6E9C?style=flat-square)
 
 An end-to-end **Non-Traded Risk Reporting & Analytics** pipeline covering **Basel III Liquidity Risk (LCR & NSFR)**, **Interest Rate Risk in the Banking Book (IRRBB: 8-Bucket Repricing Gap, $\Delta$EVE & 12-Month $\Delta$NII)**, **Automated Data Validation & GL Reconciliation Controls**, and **Executive Management Committee Reporting** (Power BI Desktop + Automated 6-Tab Excel Pack + Interactive HTML Workbench).
@@ -110,7 +111,7 @@ banking-ntr-risk-dashboard/
 │   ├── build_powerbi_report.py
 │   └── run_pipeline.py
 ├── tests/
-│   └── test_risk_and_controls.py  # 12 pytest unit tests verifying Basel III & DQ rules
+│   └── test_risk_and_controls.py  # 19 pytest unit tests verifying Basel III, IRRBB & DQ rules
 ├── pyproject.toml
 └── README.md
 ```
@@ -127,7 +128,7 @@ uv pip install pandas numpy requests openpyxl matplotlib pytest --python .venv\S
 # 2. Run the full end-to-end pipeline (BNM rates -> DQ -> Risk Engine -> Excel -> Visuals)
 .venv\Scripts\python.exe src\run_pipeline.py
 
-# 3. Run automated Basel III, IRRBB & DQ unit tests (12 tests)
+# 3. Run automated Basel III, IRRBB & DQ unit tests (19 tests)
 .venv\Scripts\python.exe -m pytest tests -v
 ```
 
@@ -135,7 +136,7 @@ uv pip install pandas numpy requests openpyxl matplotlib pytest --python .venv\S
 1. **[index.html](index.html)** — Cloudflare-Pages-ready executive landing page & live 4-tab ALCO workbench (also synced to [outputs/Non_Traded_Risk_Interactive_Dashboard.html](outputs/Non_Traded_Risk_Interactive_Dashboard.html)) featuring radial dark-mode wipe, rolling number odometers, live text decode, drag-lift KPI reordering, ALCO avatar fan-out, depth-stacked toasts, swipe triage actions, SVG checkmark draw, 3D depth carousel, and smooth delete collapse.
 2. **[Non_Traded_Risk_Management_Pack.xlsx](outputs/Non_Traded_Risk_Management_Pack.xlsx)** — 6-tab formatted Management Committee Excel pack (`Executive_Summary`, `LCR_NSFR_Schedule`, `IRRBB_Repricing_Gap`, `IRRBB_Scenarios`, `DQ_Control_Log`, `GL_Reconciliation`).
 3. **[Non_Traded_Risk_Dashboard.pbix](outputs/Non_Traded_Risk_Dashboard.pbix)** — 4-page Power BI Desktop report (`ALCO Executive Snapshot`, `Liquidity Deep Dive`, `IRRBB Sensitivity & Repricing Gap`, `Data Quality & GL Controls`) backed by 6 validated CSV marts and 11 DAX measures.
-4. **[tests/test_risk_and_controls.py](tests/test_risk_and_controls.py)** — 12 automated `pytest` tests verifying HQLA 15%/50% haircuts, 40%/15% caps, 75% inflow cap, NSFR, BCBS 15% Tier 1 $\Delta$EVE outlier flag, $\Delta$NII betas, GL break detection, and Pillar 3 overwrite protection.
+4. **[tests/test_risk_and_controls.py](tests/test_risk_and_controls.py)** — 19 automated `pytest` tests (run via GitHub Actions CI on Python 3.11 & 3.12) verifying HQLA 15%/50% haircuts, 40%/15% caps, 75% inflow cap, NSFR, BCBS 15% Tier 1 $\Delta$EVE outlier flag, $\Delta$NII betas, zero-rate flooring, all 8 repricing buckets, DQ quarantine controls, GL break detection, and Pillar 3 overwrite protection.
 
 ### Cloudflare Pages Deployment
 Connect this repository directly to **Cloudflare Pages** with:

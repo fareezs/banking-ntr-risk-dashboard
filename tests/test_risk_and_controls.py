@@ -541,3 +541,172 @@ def test_real_pillar3_csv_has_verified_data_only():
     assert p3["source_filing"].notna().all()
     assert p3.loc[p3["bank_name"] == "Maybank Group", "report_quarter"].nunique() >= 8
 
+
+# ---------------------------------------------------------------------------
+# 5. ADDITIONAL DQ QUARANTINE & IRRBB EDGE-CASE COVERAGE
+# ---------------------------------------------------------------------------
+
+
+def test_dq02_duplicate_account_id_quarantined():
+    """DQ-02 must fail and quarantine duplicate (account_id, report_date) rows."""
+    curve = _flat_curve(yield_pct=3.5)
+    sub = pd.DataFrame(
+        [
+            _make_position(account_id="ACC-DUP", book_value_rm_m=100.0),
+            _make_position(account_id="ACC-DUP", book_value_rm_m=100.0),
+            _make_position(account_id="ACC-OK", book_value_rm_m=200.0),
+        ]
+    )
+    gl = pd.DataFrame(
+        [{"report_date": "2026-09-30", "side": "Asset", "product_type": "Cash & BNM Reserves", "gl_balance_rm_m": 400.0}]
+    )
+
+    clean_sub, dq_df, _, ex_df = m_dq.validate_and_reconcile_frames(sub, gl, curve)
+    dq02 = dq_df.loc[dq_df["check_id"] == "DQ-02"].iloc[0]
+
+    assert dq02["status"] == "FAIL"
+    assert dq02["records_failed"] == 2
+    assert set(clean_sub["account_id"]) == {"ACC-OK"}
+    assert len(ex_df) == 2
+    assert ex_df["dq_error_reason"].str.contains("DQ-02").all()
+
+
+def test_dq06_invalid_hqla_and_factor_bounds_quarantined():
+    """DQ-06 must fail and quarantine rows with invalid HQLA tags or out-of-bounds [0, 1] factors."""
+    curve = _flat_curve(yield_pct=3.5)
+    sub = pd.DataFrame(
+        [
+            _make_position(account_id="ACC-VALID", book_value_rm_m=100.0),
+            _make_position(account_id="ACC-BAD-HQLA", book_value_rm_m=50.0, hqla_level="Level 3"),
+            _make_position(account_id="ACC-BAD-FACTOR", book_value_rm_m=50.0, lcr_factor=1.25),
+        ]
+    )
+    gl = pd.DataFrame(
+        [{"report_date": "2026-09-30", "side": "Asset", "product_type": "Cash & BNM Reserves", "gl_balance_rm_m": 200.0}]
+    )
+
+    clean_sub, dq_df, _, ex_df = m_dq.validate_and_reconcile_frames(sub, gl, curve)
+    dq06 = dq_df.loc[dq_df["check_id"] == "DQ-06"].iloc[0]
+
+    assert dq06["status"] == "FAIL"
+    assert dq06["records_failed"] == 2
+    assert set(clean_sub["account_id"]) == {"ACC-VALID"}
+    assert len(ex_df) == 2
+    assert ex_df["dq_error_reason"].str.contains("DQ-06").all()
+
+
+def test_dq09_hqla_level2_cap_breach_message():
+    """DQ-09 must FAIL with an accurate exceedance message when Level 2 HQLA exceeds 40%."""
+    curve = _flat_curve(yield_pct=3.5)
+    sub = pd.DataFrame(
+        [
+            _make_position(account_id="A1", book_value_rm_m=50.0, hqla_level="Level 1"),
+            _make_position(
+                account_id="A2",
+                product_type="AAA Corporate Sukuk",
+                book_value_rm_m=100.0,  # 85 weighted -> 85 / 135 = 62.96% > 40%
+                hqla_level="Level 2A",
+            ),
+        ]
+    )
+    gl = pd.DataFrame(
+        [
+            {"report_date": "2026-09-30", "side": "Asset", "product_type": "Cash & BNM Reserves", "gl_balance_rm_m": 50.0},
+            {"report_date": "2026-09-30", "side": "Asset", "product_type": "AAA Corporate Sukuk", "gl_balance_rm_m": 100.0},
+        ]
+    )
+
+    _, dq_df, _, _ = m_dq.validate_and_reconcile_frames(sub, gl, curve)
+    dq09 = dq_df.loc[dq_df["check_id"] == "DQ-09"].iloc[0]
+
+    assert dq09["status"] == "FAIL"
+    assert "exceeds 40.0% Basel III cap" in dq09["details"]
+
+
+def test_dq10_yield_curve_missing_tenor_and_nonpositive_yield():
+    """DQ-10 must FAIL when required MGS tenors are missing or yields are non-positive."""
+    bad_curve = _flat_curve(yield_pct=3.5)
+    bad_curve = bad_curve[bad_curve["tenor_label"] != "20Y"].copy()
+    bad_curve.loc[bad_curve["tenor_label"] == "3M", "yield_pct"] = -0.25
+
+    sub = pd.DataFrame([_make_position(account_id="A1", book_value_rm_m=100.0)])
+    gl = pd.DataFrame(
+        [{"report_date": "2026-09-30", "side": "Asset", "product_type": "Cash & BNM Reserves", "gl_balance_rm_m": 100.0}]
+    )
+
+    _, dq_df, _, _ = m_dq.validate_and_reconcile_frames(sub, gl, bad_curve)
+    dq10 = dq_df.loc[dq_df["check_id"] == "DQ-10"].iloc[0]
+
+    assert dq10["status"] == "FAIL"
+    assert dq10["records_failed"] == 2
+    assert "20Y" in dq10["details"]
+
+
+def test_irrbb_assign_bucket_boundaries():
+    """Verify exact upper-bound transitions across all 8 IRRBB repricing buckets."""
+    expected = [
+        (1, (1, "0-1M")),
+        (30, (1, "0-1M")),
+        (31, (2, "1-3M")),
+        (90, (2, "1-3M")),
+        (180, (3, "3-6M")),
+        (365, (4, "6-12M")),
+        (730, (5, "1-2Y")),
+        (1095, (6, "2-3Y")),
+        (1825, (7, "3-5Y")),
+        (1826, (8, ">5Y")),
+    ]
+    for days, (exp_idx, exp_label) in expected:
+        idx, label, _ = m_risk.assign_bucket(days)
+        assert (idx, label) == (exp_idx, exp_label)
+
+
+def test_irrbb_shock_bps_at_tenor_all_bcbs_shapes():
+    """Verify BCBS d368 exponential decay (tau = 4y) across parallel, rotational, and short shocks."""
+    assert m_risk.shock_bps_at_tenor(4.0, 200.0, 200.0, "parallel") == pytest.approx(200.0)
+    # At t = 0, short_up applies full short shock and steepener starts at short_bps
+    assert m_risk.shock_bps_at_tenor(0.0, 250.0, 0.0, "short_up") == pytest.approx(250.0)
+    assert m_risk.shock_bps_at_tenor(0.0, -150.0, 150.0, "steepener") == pytest.approx(-150.0)
+    # Steepener monotonically increases with tenor; Flattener monotonically decreases
+    assert m_risk.shock_bps_at_tenor(10.0, -150.0, 150.0, "steepener") > m_risk.shock_bps_at_tenor(
+        0.5, -150.0, 150.0, "steepener"
+    )
+    assert m_risk.shock_bps_at_tenor(10.0, 150.0, -150.0, "flattener") < m_risk.shock_bps_at_tenor(
+        0.5, 150.0, -150.0, "flattener"
+    )
+    # Short Rate Down decays smoothly toward 0 bps at long tenors
+    assert m_risk.shock_bps_at_tenor(20.0, -250.0, 0.0, "short_down") > -5.0
+
+
+def test_irrbb_parallel_down_floors_shocked_yields_at_zero():
+    """Under a low-rate curve (<2%), Parallel Down (-200 bps) floors discount rates at 0.0%."""
+    low_curve = _flat_curve(yield_pct=1.0)
+    df = pd.DataFrame(
+        [
+            _make_position(
+                account_id="A1",
+                product_type="MGS & MGII Securities",
+                book_value_rm_m=500.0,
+                rate_type="Fixed",
+                repricing_date="2034-09-30",
+                maturity_date="2034-09-30",
+            ),
+            _make_position(
+                account_id="E1",
+                side="Equity",
+                product_type="CET1 & Tier 1 Capital",
+                book_value_rm_m=100.0,
+                coupon_rate_pct=0.0,
+                rate_type="Non-Interest",
+                repricing_date="2036-09-30",
+                maturity_date="2036-09-30",
+                pass_through_beta=0.0,
+            ),
+        ]
+    )
+    _, scen_df = m_risk.compute_irrbb_marts(df, low_curve)
+    s2 = scen_df.loc[scen_df["scenario_id"] == "S2"].iloc[0]
+
+    # Floored at 0.0%, PV of RM500m equals exactly RM500.0m (would exceed 500m if negative yields allowed)
+    assert s2["shocked_eve_rm_m"] == pytest.approx(500.0, abs=0.01)
+

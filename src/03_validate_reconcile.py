@@ -122,6 +122,11 @@ def validate_and_reconcile_frames(
 
     # DQ-02: Account ID uniqueness
     dup_mask = sub.duplicated(subset=["account_id", "report_date"], keep=False)
+    if dup_mask.any():
+        ex = sub.loc[dup_mask].copy()
+        ex["dq_error_reason"] = "DQ-02: Duplicate (account_id, report_date) key"
+        exception_frames.append(ex)
+        bad_indices.update(sub.index[dup_mask].tolist())
     add_check(
         "DQ-02",
         "Account ID Uniqueness",
@@ -132,7 +137,7 @@ def validate_and_reconcile_frames(
         0.0,
         "Zero duplicate account IDs per reporting date."
         if not dup_mask.any()
-        else f"{int(dup_mask.sum())} duplicate account_id rows detected.",
+        else f"{int(dup_mask.sum())} duplicate account_id rows detected (quarantined).",
     )
 
     # DQ-03: Sign & numeric range validity (positive balances, realistic rates)
@@ -202,6 +207,11 @@ def validate_and_reconcile_frames(
         | (sub["rsf_factor"] < 0)
         | (sub["rsf_factor"] > 1)
     )
+    if factor_mask.any():
+        ex = sub.loc[factor_mask].copy()
+        ex["dq_error_reason"] = "DQ-06: Invalid HQLA classification or out-of-bounds Basel III factor"
+        exception_frames.append(ex)
+        bad_indices.update(sub.index[factor_mask].tolist())
     add_check(
         "DQ-06",
         "Basel Factor & HQLA Classification Bounds",
@@ -212,7 +222,7 @@ def validate_and_reconcile_frames(
         0.0,
         "All HQLA labels and LCR/NSFR factors within valid Basel III [0, 1] bounds."
         if not factor_mask.any()
-        else f"{int(factor_mask.sum())} row(s) outside Basel factor bounds.",
+        else f"{int(factor_mask.sum())} row(s) outside Basel factor bounds (quarantined).",
     )
 
     # DQ-07: GL-to-Subledger Reconciliation by Product Category
@@ -282,7 +292,9 @@ def validate_and_reconcile_frames(
         int((clean_sub["hqla_level"] != "Non-HQLA").sum()),
         0 if l2_share <= 0.40 else 1,
         0.0,
-        f"Haircutted Level 2 HQLA share is {l2_share * 100:.2f}% (within <=40.0% Basel III cap).",
+        f"Haircutted Level 2 HQLA share is {l2_share * 100:.2f}% (within <=40.0% Basel III cap)."
+        if l2_share <= 0.40
+        else f"Haircutted Level 2 HQLA share is {l2_share * 100:.2f}% (exceeds 40.0% Basel III cap).",
     )
 
     # DQ-10: BNM Yield Curve Completeness & Positive Yields
