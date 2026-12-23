@@ -32,3 +32,24 @@ jobs:
 
       - name: Run Basel III, IRRBB & DQ unit tests
         run: pytest tests -v
+
+  rust:
+    name: Rust Engine (Cargo Test, CLI & WASM)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Rust unit tests
+        run: cargo test --manifest-path rust/ntr-risk-engine/Cargo.toml --verbose
+
+      - name: Run Rust plain-English risk summary CLI
+        run: |
+          cargo run --manifest-path rust/ntr-risk-engine/Cargo.toml
+          cargo run --manifest-path rust/ntr-risk-engine/Cargo.toml -- --stress 30 5 200
+
+      - name: Verify wasm32-unknown-unknown build
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo build --manifest-path rust/ntr-risk-engine/Cargo.toml --lib --target wasm32-unknown-unknown --release

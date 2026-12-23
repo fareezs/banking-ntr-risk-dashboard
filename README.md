@@ -1,6 +1,7 @@
 # Banking Liquidity & Interest Rate Risk Dashboard (Non-Traded Risk)
 
 ![Python](https://img.shields.io/badge/Python-3.11%2B-0F2942?style=flat-square)
+![Rust](https://img.shields.io/badge/Rust-2021%20%7C%20WASM-CE422B?style=flat-square)
 ![Basel III](https://img.shields.io/badge/Framework-Basel%20III%20LCR%20%7C%20NSFR%20%7C%20BCBS%20d368-D99B00?style=flat-square)
 [![CI](https://github.com/fareezs/banking-ntr-risk-dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/fareezs/banking-ntr-risk-dashboard/actions/workflows/ci.yml)
 ![Tests](https://img.shields.io/badge/pytest-19%2F19%20Passing-15803D?style=flat-square)
@@ -95,9 +96,13 @@ banking-ntr-risk-dashboard/
 │   ├── Non_Traded_Risk_Management_Pack.xlsx       # 6-tab formatted Excel Management Pack
 │   ├── Non_Traded_Risk_Dashboard.pbix             # 4-page Power BI Desktop Dashboard
 │   ├── Non_Traded_Risk_Interactive_Dashboard.html # Synced minimalist executive front page
+│   ├── Non_Traded_Risk_Guide.html                 # Synced plain-English (ELI15) guide & sandbox
 │   └── Non_Traded_Risk_Details.html               # Synced methodology, lineage & triage page
 ├── index.html                # Cloudflare Pages minimalist executive front page
+├── guide.html                # Cloudflare Pages plain-English "What is NTR?" explainer & sandbox
 ├── details.html              # Cloudflare Pages methodology, data lineage & triage page
+├── rust/
+│   └── ntr-risk-engine/      # Zero-dependency Rust Basel III / IRRBB library, CLI & wasm32 target
 ├── _headers                  # Cloudflare Pages security & caching headers
 ├── sql/
 │   ├── 01_schema.sql         # PostgreSQL / SQLite DDL
@@ -132,13 +137,19 @@ uv pip install pandas numpy requests openpyxl matplotlib pytest --python .venv\S
 
 # 3. Run automated Basel III, IRRBB & DQ unit tests (19 tests)
 .venv\Scripts\python.exe -m pytest tests -v
+
+# 4. (Optional) Run the zero-dependency Rust stress engine & plain-English CLI
+cargo test --manifest-path rust/ntr-risk-engine/Cargo.toml
+cargo run --manifest-path rust/ntr-risk-engine/Cargo.toml
+cargo run --manifest-path rust/ntr-risk-engine/Cargo.toml -- --stress 30 5 200
 ```
 
 ### Key Deliverables
-1. **[index.html](index.html) & [details.html](details.html)** — Two-page Cloudflare-Pages-ready web dashboard (also synced to `outputs/`): a minimalist executive front page focused on headline KPIs, stress scenario switching, and crisp charts/tables, paired with a dedicated Details & Notes page housing the ALCO narrative, verified Pillar 3 citations, module breakdown, exception triage queue, architecture, and monthly sign-off.
-2. **[Non_Traded_Risk_Management_Pack.xlsx](outputs/Non_Traded_Risk_Management_Pack.xlsx)** — 6-tab formatted Management Committee Excel pack (`Executive_Summary`, `LCR_NSFR_Schedule`, `IRRBB_Repricing_Gap`, `IRRBB_Scenarios`, `DQ_Control_Log`, `GL_Reconciliation`).
-3. **[Non_Traded_Risk_Dashboard.pbix](outputs/Non_Traded_Risk_Dashboard.pbix)** — 4-page Power BI Desktop report (`ALCO Executive Snapshot`, `Liquidity Deep Dive`, `IRRBB Sensitivity & Repricing Gap`, `Data Quality & GL Controls`) backed by 6 validated CSV marts and 11 DAX measures.
-4. **[tests/test_risk_and_controls.py](tests/test_risk_and_controls.py)** — 19 automated `pytest` tests (run via GitHub Actions CI on Python 3.11 & 3.12) verifying HQLA 15%/50% haircuts, 40%/15% caps, 75% inflow cap, NSFR, BCBS 15% Tier 1 $\Delta$EVE outlier flag, $\Delta$NII betas, zero-rate flooring, all 8 repricing buckets, DQ quarantine controls, GL break detection, and Pillar 3 overwrite protection.
+1. **[index.html](index.html), [guide.html](guide.html) & [details.html](details.html)** — Three-page Cloudflare-Pages-ready web dashboard (also synced to `outputs/`): a minimalist executive front page, a jargon-free "What is Non-Traded Risk?" guide with an interactive stress sandbox, and a dedicated Details & Notes page housing Pillar 3 citations, exception triage, architecture, and ALCO sign-off.
+2. **[rust/ntr-risk-engine](rust/ntr-risk-engine)** — Zero-dependency Rust library (`rlib` + `wasm32-unknown-unknown` `cdylib`) and `ntr-summary` CLI implementing Basel III HQLA haircuts/caps, LCR stress testing, BCBS d368 IRRBB sensitivities, and a 30-second plain-English terminal summary.
+3. **[Non_Traded_Risk_Management_Pack.xlsx](outputs/Non_Traded_Risk_Management_Pack.xlsx)** — 6-tab formatted Management Committee Excel pack (`Executive_Summary`, `LCR_NSFR_Schedule`, `IRRBB_Repricing_Gap`, `IRRBB_Scenarios`, `DQ_Control_Log`, `GL_Reconciliation`).
+4. **[Non_Traded_Risk_Dashboard.pbix](outputs/Non_Traded_Risk_Dashboard.pbix)** — 4-page Power BI Desktop report (`ALCO Executive Snapshot`, `Liquidity Deep Dive`, `IRRBB Sensitivity & Repricing Gap`, `Data Quality & GL Controls`) backed by 6 validated CSV marts and 11 DAX measures.
+5. **[tests/test_risk_and_controls.py](tests/test_risk_and_controls.py)** — 19 automated `pytest` tests (run via GitHub Actions CI on Python 3.11 & 3.12, alongside the Rust Cargo test & WASM job) verifying HQLA 15%/50% haircuts, 40%/15% caps, 75% inflow cap, NSFR, BCBS 15% Tier 1 $\Delta$EVE outlier flag, $\Delta$NII betas, zero-rate flooring, all 8 repricing buckets, DQ quarantine controls, GL break detection, and Pillar 3 overwrite protection.
 
 ### Cloudflare Pages Deployment
 Connect this repository directly to **Cloudflare Pages** with:

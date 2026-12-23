@@ -1,0 +1,19 @@
+[package]
+name = "ntr-risk-engine"
+version = "0.1.0"
+edition = "2021"
+description = "Zero-dependency Rust Basel III LCR/NSFR & BCBS d368 IRRBB stress engine + plain-English CLI summary (native + wasm32)"
+license = "MIT"
+
+[lib]
+name = "ntr_risk_engine"
+path = "src/lib.rs"
+crate-type = ["rlib", "cdylib"]
+
+[[bin]]
+name = "ntr-summary"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = "s"
+lto = true

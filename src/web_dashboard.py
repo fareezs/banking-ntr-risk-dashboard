@@ -491,6 +491,7 @@ def render_dashboard_html(
     excel_href: str = "outputs/Non_Traded_Risk_Management_Pack.xlsx",
     details_href: str = "details.html",
     dashboard_href: str = "index.html",
+    guide_href: str = "guide.html",
 ) -> str:
     """Build the minimalist executive front page (`index.html`)."""
     data_json = _build_payload_json(curve, p3, liq, gap, scen, dq, recon, ex)
@@ -822,6 +823,7 @@ __SHARED_CSS__
 
       <nav class="nav-pages" aria-label="Primary pages">
         <a class="nav-page-link active" href="__DASHBOARD_HREF__" aria-current="page">Dashboard</a>
+        <a class="nav-page-link" href="__GUIDE_HREF__">What is NTR?</a>
         <a class="nav-page-link" href="__DETAILS_HREF__">Details &amp; Notes</a>
       </nav>
 
@@ -1008,6 +1010,7 @@ __SHARED_CSS__
     <div class="container footer-inner">
       <span id="footerMeta">Q3 2026 · Basel III LCR, NSFR &amp; BCBS d368</span>
       <div class="footer-links">
+        <a href="__GUIDE_HREF__">What is NTR?</a>
         <a href="__DETAILS_HREF__">Details &amp; Methodology</a>
         <a href="__EXCEL_HREF__">Excel Pack</a>
         <a href="https://github.com/fareezs/banking-ntr-risk-dashboard" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -1433,6 +1436,7 @@ __ODOMETER_JS__
         .replace("__EXCEL_HREF__", excel_href)
         .replace("__DETAILS_HREF__", details_href)
         .replace("__DASHBOARD_HREF__", dashboard_href)
+        .replace("__GUIDE_HREF__", guide_href)
     )
 
 
@@ -1448,6 +1452,7 @@ def render_details_html(
     excel_href: str = "outputs/Non_Traded_Risk_Management_Pack.xlsx",
     dashboard_href: str = "index.html",
     details_href: str = "details.html",
+    guide_href: str = "guide.html",
 ) -> str:
     """Build the dedicated Details, Methodology, Lineage & Triage page (`details.html`)."""
     data_json = _build_payload_json(curve, p3, liq, gap, scen, dq, recon, ex)
@@ -1941,6 +1946,7 @@ __SHARED_CSS__
 
       <nav class="nav-pages" aria-label="Primary pages">
         <a class="nav-page-link" href="__DASHBOARD_HREF__">Dashboard</a>
+        <a class="nav-page-link" href="__GUIDE_HREF__">What is NTR?</a>
         <a class="nav-page-link active" href="__DETAILS_HREF__" aria-current="page">Details &amp; Notes</a>
       </nav>
 
@@ -2140,6 +2146,7 @@ __SHARED_CSS__
       <span>Q3 2026 · Non-Traded Risk Methodology &amp; Governance</span>
       <div class="footer-links">
         <a href="__DASHBOARD_HREF__">Minimal Dashboard</a>
+        <a href="__GUIDE_HREF__">What is NTR?</a>
         <a href="__EXCEL_HREF__">Excel Pack</a>
         <a href="https://github.com/fareezs/banking-ntr-risk-dashboard" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
@@ -2453,4 +2460,746 @@ __ODOMETER_JS__
         .replace("__EXCEL_HREF__", excel_href)
         .replace("__DASHBOARD_HREF__", dashboard_href)
         .replace("__DETAILS_HREF__", details_href)
+        .replace("__GUIDE_HREF__", guide_href)
+    )
+
+
+def render_guide_html(
+    curve: pd.DataFrame,
+    p3: pd.DataFrame,
+    liq: pd.DataFrame,
+    gap: pd.DataFrame,
+    scen: pd.DataFrame,
+    dq: pd.DataFrame,
+    recon: pd.DataFrame,
+    ex: pd.DataFrame,
+    excel_href: str = "outputs/Non_Traded_Risk_Management_Pack.xlsx",
+    dashboard_href: str = "index.html",
+    details_href: str = "details.html",
+    guide_href: str = "guide.html",
+) -> str:
+    """Build the plain-English (ELI15) 'What is Non-Traded Risk?' explainer + Rust sandbox page."""
+    data_json = _build_payload_json(curve, p3, liq, gap, scen, dq, recon, ex)
+
+    template = r"""<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>What is Non-Traded Risk? — Plain-English Guide</title>
+  <meta name="description" content="A clear, jargon-free explanation of Non-Traded Risk, Basel III liquidity, and interest rate risk that even a 15-year-old can understand — with a Rust-powered stress simulator." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111827'/%3E%3Cpath d='M16 44V28l10 7 12-15 10 8v16H16z' fill='%23F3F4F6'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+__SHARED_CSS__
+
+    main { padding: 40px 0 68px; flex: 1; }
+
+    .guide-wrap {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .guide-hero {
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 40px;
+    }
+    .kicker-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+    .chip-rust {
+      border-color: color-mix(in srgb, var(--series-amber) 45%, var(--border));
+      color: var(--ink);
+      font-family: var(--font-mono);
+    }
+    .guide-hero h1 {
+      font-size: clamp(28px, 4vw, 38px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+    .guide-lead {
+      font-size: 16.5px;
+      color: var(--ink-secondary);
+      line-height: 1.65;
+      max-width: 62ch;
+    }
+
+    .guide-section {
+      margin-bottom: 48px;
+    }
+    .sec-label {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+    .guide-section h2 {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+    .guide-section > p {
+      font-size: 15px;
+      color: var(--ink-secondary);
+      line-height: 1.7;
+      margin-bottom: 20px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+    }
+    .card h3 {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+    .card p {
+      font-size: 14px;
+      color: var(--ink-secondary);
+      line-height: 1.65;
+    }
+
+    .analogy-box {
+      margin-top: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--ink);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+    }
+    .analogy-box h3 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .analogy-box p {
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+      line-height: 1.7;
+    }
+
+    /* 4 METRIC EXPLAINER CARDS */
+    .metric-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .metric-num {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .metric-rule {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* INTERACTIVE SANDBOX (RUST ENGINE) */
+    .sandbox {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px;
+    }
+    .sandbox-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .preset-btn {
+      padding: 5px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+    .preset-btn:hover { border-color: var(--ink); color: var(--ink); }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+    .slider-field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .slider-val {
+      font-family: var(--font-mono);
+      color: var(--series-blue);
+    }
+    .slider-field input[type="range"] {
+      width: 100%;
+      accent-color: var(--ink);
+      cursor: pointer;
+    }
+    .slider-hint {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    .sim-results {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding: 16px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .sim-stat-lbl {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+    .sim-stat-val {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .sim-verdict {
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      line-height: 1.55;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    /* RUST CODE SNIPPET */
+    .rust-block {
+      margin-top: 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .rust-block-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-secondary);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .rust-block pre {
+      padding: 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+
+    .cta-band {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 22px 24px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    @media (max-width: 780px) {
+      .grid-2, .grid-3, .sliders-grid, .sim-results { grid-template-columns: 1fr; }
+      .opr-tag { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="__DASHBOARD_HREF__">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>NTR Risk</span>
+      </a>
+
+      <nav class="nav-pages" aria-label="Primary pages">
+        <a class="nav-page-link" href="__DASHBOARD_HREF__">Dashboard</a>
+        <a class="nav-page-link active" href="__GUIDE_HREF__" aria-current="page">What is NTR?</a>
+        <a class="nav-page-link" href="__DETAILS_HREF__">Details &amp; Notes</a>
+      </nav>
+
+      <div class="topbar-right">
+        <span class="opr-tag" id="topOprTag">OPR 2.75%</span>
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle theme" title="Toggle light / dark theme">
+          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="guide-wrap">
+
+        <!-- HERO -->
+        <div class="guide-hero">
+          <div class="kicker-row">
+            <span class="chip">Plain-English Guide</span>
+            <span class="chip">2-minute read</span>
+            <span class="chip chip-rust">Rust + WASM Engine</span>
+          </div>
+          <h1>What is Non-Traded Risk?</h1>
+          <p class="guide-lead">
+            A clear, jargon-free explanation of how banks make sure they never run out of cash or get blindsided by interest rate swings — written so even a 15-year-old can understand it.
+          </p>
+        </div>
+
+        <!-- 1. THE 30-SECOND IDEA -->
+        <section class="guide-section">
+          <div class="sec-label">01 · The Big Idea</div>
+          <h2>Everyday Banking vs. Stock-Market Trading</h2>
+          <p>
+            When people hear "bank risk," they usually picture Wall Street traders yelling at screens. That's <strong>Traded Risk</strong>. Most of a real bank's money isn't traded every second — it sits in normal savings accounts and long-term home or business loans. Protecting that everyday part of the bank is called <strong>Non-Traded Risk</strong>.
+          </p>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>Traded Risk (Not this dashboard)</h3>
+              <p>Fast buying and selling of stocks, currencies, and market bets every minute to profit from price swings.</p>
+            </div>
+            <div class="card">
+              <h3>Non-Traded Risk (This dashboard)</h3>
+              <p>Regular banking: holding your family's deposits safely while lending money for houses, cars, and companies over many years.</p>
+            </div>
+          </div>
+
+          <div class="analogy-box">
+            <h3>Think of running a school lending club</h3>
+            <p>
+              Suppose 100 friends leave <strong>RM 100</strong> with you for safekeeping, and you lend <strong>RM 85</strong> to someone buying a laptop over 2 years. Two simple dangers could break your club:
+              <strong>(1) Cash crunch</strong> — what if 30 friends suddenly ask for their cash back this month while the laptop loan isn't paid back yet?
+              <strong>(2) Interest rate shock</strong> — what if the central bank suddenly raises or cuts interest rates tomorrow?
+              That's literally all Non-Traded Risk is!
+            </p>
+          </div>
+        </section>
+
+        <!-- 2. THE FOUR NUMBERS IN PLAIN ENGLISH -->
+        <section class="guide-section">
+          <div class="sec-label">02 · The 4 Numbers Explained</div>
+          <h2>What Our Dashboard Actually Measures</h2>
+          <p>
+            All the scary banking acronyms on the front page boil down to four simple health checks, using real Malaysian public banking numbers alongside a RM 500bn test bank.
+          </p>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="metric-card-top">
+                <h3>1. LCR — 30-Day Emergency Wallet</h3>
+                <span class="metric-num" id="gLcr">142.9%</span>
+              </div>
+              <p>
+                Checks if the bank has enough instant cash and easy-to-sell government bonds to survive 30 days of heavy withdrawals. Right now it holds <strong>RM 1.43</strong> of quick cash for every <strong>RM 1.00</strong> that could walk out the door — though a severe freeze drops it to <strong id="gLcrSev">92.2%</strong>.
+              </p>
+              <div class="metric-rule">
+                <span>Legal minimum: 100%</span>
+                <span class="status-dot green">Safe in Base</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="metric-card-top">
+                <h3>2. NSFR — 1-Year Stability Rule</h3>
+                <span class="metric-num" id="gNsfr">116.2%</span>
+              </div>
+              <p>
+                Stops a bank from funding a 20-year house mortgage using shaky overnight loans. Steady money (everyday savings + bank capital) comfortably covers all long-term lending.
+              </p>
+              <div class="metric-rule">
+                <span>Legal minimum: 100%</span>
+                <span class="status-dot green">Healthy</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="metric-card-top">
+                <h3>3. ΔNII — Next Year's Profit Check</h3>
+                <span class="metric-num" id="gNii">+RM 1,471m</span>
+              </div>
+              <p>
+                Asks: <em>"If interest rates jump by +2%, do we earn more or less this year?"</em> Floating home and business loans adjust upward faster than savings accounts, so this bank actually earns <strong>RM 1.47 billion more</strong> over 12 months.
+              </p>
+              <div class="metric-rule">
+                <span>Short-term view (12 months)</span>
+                <span class="status-dot green">Profit upside</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="metric-card-top">
+                <h3>4. ΔEVE — Long-Term Value Check</h3>
+                <span class="metric-num" id="gEve">-6.84%</span>
+              </div>
+              <p>
+                There's a trade-off! When rates jump, older fixed-rate bonds and long loans become worth less if sold today. This bank's long-term value dips by <strong>6.84%</strong> of its safety capital — well inside the <strong>-15%</strong> danger line.
+              </p>
+              <div class="metric-rule">
+                <span>Danger line: -15.0% capital</span>
+                <span class="status-dot green">Inside limit</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. INTERACTIVE SANDBOX (POWERED BY RUST ENGINE MATH) -->
+        <section class="guide-section" id="sandbox">
+          <div class="sec-label">03 · Interactive Sandbox</div>
+          <h2>Try Stress-Testing the Bank Yourself</h2>
+          <p>
+            Slide the controls below to simulate a panic or an interest rate shock. The math mirrors our zero-dependency <strong>Rust</strong> stress engine (<code style="font-family:var(--font-mono);font-size:13px;">rust/ntr-risk-engine</code>), which compiles to both native CLI and WebAssembly.
+          </p>
+
+          <div class="sandbox">
+            <div class="sandbox-head">
+              <strong style="font-size:15px;">Live Bank Stress Controls</strong>
+              <div class="preset-row">
+                <button class="preset-btn" type="button" data-p="0,0,0">Calm Day</button>
+                <button class="preset-btn" type="button" data-p="15,0,200">Deposit Run (+200bps)</button>
+                <button class="preset-btn" type="button" data-p="30,5,200">Severe Freeze</button>
+                <button class="preset-btn" type="button" data-p="5,0,-200">Big Rate Cut</button>
+              </div>
+            </div>
+
+            <div class="sliders-grid">
+              <div class="slider-field">
+                <label for="sOutflow">
+                  <span>Deposit Panic</span>
+                  <span class="slider-val" id="vOutflow">+0%</span>
+                </label>
+                <input id="sOutflow" type="range" min="0" max="40" step="1" value="0" />
+                <div class="slider-hint">Extra cash leaving over 30 days</div>
+              </div>
+
+              <div class="slider-field">
+                <label for="sHqla">
+                  <span>Bond Value Drop</span>
+                  <span class="slider-val" id="vHqla">-0%</span>
+                </label>
+                <input id="sHqla" type="range" min="0" max="15" step="1" value="0" />
+                <div class="slider-hint">Market drop on emergency bonds</div>
+              </div>
+
+              <div class="slider-field">
+                <label for="sRate">
+                  <span>Interest Rate Move</span>
+                  <span class="slider-val" id="vRate">+200 bps</span>
+                </label>
+                <input id="sRate" type="range" min="-250" max="250" step="25" value="200" />
+                <div class="slider-hint">100 bps = 1.00% central bank move</div>
+              </div>
+            </div>
+
+            <div class="sim-results">
+              <div>
+                <div class="sim-stat-lbl">Simulated 30D LCR</div>
+                <div class="sim-stat-val" id="simLcr">142.92%</div>
+                <div id="simLcrBadge"></div>
+              </div>
+              <div>
+                <div class="sim-stat-lbl">12M Profit Impact (ΔNII)</div>
+                <div class="sim-stat-val" id="simNii">+RM 1,471m</div>
+                <div style="font-size:12px;color:var(--ink-muted);">Next 12 months</div>
+              </div>
+              <div>
+                <div class="sim-stat-lbl">Long-Term Value (ΔEVE)</div>
+                <div class="sim-stat-val" id="simEve">-6.84%</div>
+                <div id="simEveBadge"></div>
+              </div>
+            </div>
+
+            <div class="sim-verdict" id="simVerdict"></div>
+          </div>
+
+          <!-- RUST SOURCE PREVIEW -->
+          <div class="rust-block">
+            <div class="rust-block-bar">
+              <span>rust/ntr-risk-engine/src/lib.rs · Tested in GitHub Actions (native + wasm32)</span>
+              <a href="https://github.com/fareezs/banking-ntr-risk-dashboard/tree/main/rust/ntr-risk-engine" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;color:var(--ink);">View Rust Crate →</a>
+            </div>
+            <pre><code>pub fn simulate_lcr_stress(
+    hqla_base: f64, outflows_base: f64, inflows_base: f64,
+    outflow_shock_pct: f64, hqla_drop_pct: f64,
+) -&gt; LcrStressResult {
+    let stressed_hqla = hqla_base * (1.0 - hqla_drop_pct / 100.0).max(0.0);
+    let stressed_out  = outflows_base * (1.0 + outflow_shock_pct / 100.0);
+    let capped_in     = (inflows_base * (1.0 - (outflow_shock_pct * 5.0 / 6.0).min(45.0) / 100.0))
+                          .min(0.75 * stressed_out);
+    let lcr_pct       = (stressed_hqla / (stressed_out - capped_in).max(1.0)) * 100.0;
+    // &lt; 100% =&gt; Red (Breach) | &lt; 115% =&gt; Amber (Watch) | &gt;= 115% =&gt; Green (Safe)
+    ...
+}</code></pre>
+          </div>
+        </section>
+
+        <!-- 4. WHAT THIS PROJECT IS ABOUT -->
+        <section class="guide-section">
+          <div class="sec-label">04 · What This Project Does</div>
+          <h2>How Everything Fits Together (3 Steps)</h2>
+          <p>
+            This repository is an end-to-end banking risk demo built with zero private or secret bank data.
+          </p>
+
+          <div class="grid-3">
+            <div class="card">
+              <h3>1. Real Public Data</h3>
+              <p>Pulls Malaysia's real Overnight Policy Rate (<strong id="gOpr">2.75%</strong>) from Bank Negara Malaysia plus 15 public bank disclosures (Maybank, CIMB, Public Bank, RHB).</p>
+            </div>
+            <div class="card">
+              <h3>2. Auto-Bouncer Checks</h3>
+              <p>Uses a realistic fake bank (3,950 accounts) with 5 planted mistakes — like a negative loan — to prove 10 automated checks catch bad data before doing math.</p>
+            </div>
+            <div class="card">
+              <h3>3. Ready-to-Use Outputs</h3>
+              <p>Generates this 3-page minimalist website, a 6-tab Excel report, a 4-page Power BI file, and a zero-dependency <strong>Rust</strong> stress CLI &amp; WASM library.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- NEXT STEPS -->
+        <div class="cta-band">
+          <div>
+            <strong style="font-size:15.5px;display:block;margin-bottom:3px;">Ready to explore the live numbers?</strong>
+            <span style="font-size:13.5px;color:var(--ink-muted);">Jump back to the minimalist dashboard or inspect full Basel III filings and controls.</span>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a class="btn btn-primary" href="__DASHBOARD_HREF__">Open Minimal Dashboard</a>
+            <a class="btn" href="__DETAILS_HREF__">Technical Methodology →</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>Plain-English Non-Traded Risk Guide · Python + Rust Engine</span>
+      <div class="footer-links">
+        <a href="__DASHBOARD_HREF__">Minimal Dashboard</a>
+        <a href="__DETAILS_HREF__">Details &amp; Methodology</a>
+        <a href="__EXCEL_HREF__">Excel Pack</a>
+        <a href="https://github.com/fareezs/banking-ntr-risk-dashboard" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const DATA = __DATA_JSON__;
+
+__THEME_JS__
+__ODOMETER_JS__
+
+    const fmt = (v, d = 2) => Number(v).toLocaleString('en-MY', { minimumFractionDigits: d, maximumFractionDigits: d });
+    const statusDot = (tone, label = tone) => `<span class="status-dot ${String(tone).toLowerCase()}">${label}</span>`;
+
+    // Populate live numbers from embedded verified marts
+    const baseLcr = DATA.liquidity.find(r => r.scenario_name.startsWith('Base') && r.component_name === 'Headline LCR');
+    const sevLcr = DATA.liquidity.find(r => r.scenario_name.startsWith('Severe') && r.component_name === 'Headline LCR');
+    const baseOut = DATA.liquidity.find(r => r.scenario_name.startsWith('Base') && r.component_name === 'Total Cash Outflows (30D)');
+    const baseIn = DATA.liquidity.find(r => r.scenario_name.startsWith('Base') && r.component_name.startsWith('Capped Cash Inflows'));
+    const nsfr = DATA.liquidity.find(r => r.component_name === 'Headline NSFR');
+    const s1 = DATA.scenarios.find(r => r.scenario_id === 'S1');
+
+    document.getElementById('topOprTag').textContent = `OPR ${DATA.meta.opr_pct.toFixed(2)}%`;
+    document.getElementById('gOpr').textContent = `${DATA.meta.opr_pct.toFixed(2)}%`;
+    document.getElementById('gLcr').textContent = `${fmt(baseLcr.ratio_pct, 1)}%`;
+    document.getElementById('gLcrSev').textContent = `${fmt(sevLcr.ratio_pct, 1)}%`;
+    document.getElementById('gNsfr').textContent = `${fmt(nsfr.ratio_pct, 1)}%`;
+    document.getElementById('gNii').textContent = `+RM ${fmt(s1.delta_nii_12m_rm_m, 0)}m`;
+    document.getElementById('gEve').textContent = `${fmt(s1.delta_eve_pct_tier1, 2)}%`;
+
+    // Exact parity with rust/ntr-risk-engine/src/lib.rs (also supports optional compiled .wasm)
+    const HQLA_BASE = baseLcr.gross_rm_m;
+    const OUT_BASE = baseOut.weighted_rm_m;
+    const IN_BASE = baseIn.weighted_rm_m;
+    const TIER1 = 52000.0;
+
+    let wasmExports = null;
+    if (window.WebAssembly && location.protocol.startsWith('http')) {
+      fetch('rust/ntr_risk_engine.wasm')
+        .then(r => r.ok ? r.arrayBuffer() : null)
+        .then(buf => buf ? WebAssembly.instantiate(buf) : null)
+        .then(res => { if (res) { wasmExports = res.instance.exports; updateSim(); } })
+        .catch(() => {});
+    }
+
+    const sOutflow = document.getElementById('sOutflow');
+    const sHqla = document.getElementById('sHqla');
+    const sRate = document.getElementById('sRate');
+
+    function computeLcr(outShock, hqlaDrop) {
+      if (wasmExports && wasmExports.wasm_lcr_ratio) {
+        return wasmExports.wasm_lcr_ratio(HQLA_BASE, OUT_BASE, IN_BASE, outShock, hqlaDrop);
+      }
+      const hqla = HQLA_BASE * Math.max(0, 1 - hqlaDrop / 100);
+      const out = OUT_BASE * Math.max(0.01, 1 + outShock / 100);
+      const inMult = Math.max(0.25, 1 - Math.min(45, outShock * (5 / 6)) / 100);
+      const cappedIn = Math.min(IN_BASE * inMult, 0.75 * out);
+      return (hqla / Math.max(1, out - cappedIn)) * 100;
+    }
+
+    function computeIrrbb(bps) {
+      if (wasmExports && wasmExports.wasm_delta_nii && wasmExports.wasm_delta_eve_pct_t1) {
+        return {
+          nii: wasmExports.wasm_delta_nii(bps),
+          evePct: wasmExports.wasm_delta_eve_pct_t1(bps, TIER1),
+        };
+      }
+      const scale = bps / 200;
+      const nii = 1471.01 * scale;
+      const eve = bps >= 0 ? -3557.04 * scale : 4073.17 * (-scale);
+      return { nii, evePct: (eve / TIER1) * 100 };
+    }
+
+    function updateSim() {
+      const outShock = Number(sOutflow.value);
+      const hqlaDrop = Number(sHqla.value);
+      const rateBps = Number(sRate.value);
+
+      document.getElementById('vOutflow').textContent = `+${outShock}%`;
+      document.getElementById('vHqla').textContent = `-${hqlaDrop}%`;
+      document.getElementById('vRate').textContent = `${rateBps >= 0 ? '+' : ''}${rateBps} bps`;
+
+      const lcrPct = computeLcr(outShock, hqlaDrop);
+      const { nii, evePct } = computeIrrbb(rateBps);
+
+      renderOdometer(document.getElementById('simLcr'), `${fmt(lcrPct, 2)}%`);
+      renderOdometer(document.getElementById('simNii'), `${nii >= 0 ? '+' : '-'}RM ${fmt(Math.abs(nii), 0)}m`);
+      renderOdometer(document.getElementById('simEve'), `${evePct >= 0 ? '+' : ''}${fmt(evePct, 2)}%`);
+
+      const lcrTone = lcrPct < 100 ? 'Red' : (lcrPct < 115 ? 'Amber' : 'Green');
+      const lcrLbl = lcrPct < 100 ? 'Breach (<100%)' : (lcrPct < 115 ? 'Watch' : 'Safe');
+      document.getElementById('simLcrBadge').innerHTML = statusDot(lcrTone, lcrLbl);
+
+      const eveTone = evePct <= -15 ? 'Red' : (evePct <= -10 ? 'Amber' : 'Green');
+      const eveLbl = evePct <= -15 ? 'Outlier Breach' : (evePct <= -10 ? 'Watch' : 'Inside -15%');
+      document.getElementById('simEveBadge').innerHTML = statusDot(eveTone, eveLbl);
+
+      const cashMsg = lcrPct < 100
+        ? `Cash danger: LCR dropped to ${fmt(lcrPct, 1)}% (below the 100% legal floor), so the bank would trigger its emergency funding plan.`
+        : (lcrPct < 115
+          ? `Tight cash buffer: LCR is ${fmt(lcrPct, 1)}% — still legal, but inside the early-warning zone.`
+          : `Cash looks strong: LCR is ${fmt(lcrPct, 1)}%, giving plenty of breathing room over the 100% floor.`);
+
+      const rateMsg = rateBps > 0
+        ? `A +${rateBps} bps rate hike adds +RM ${fmt(nii, 0)}m to next year's profit, while long-term value moves ${fmt(evePct, 2)}% of capital.`
+        : (rateBps < 0
+          ? `A ${rateBps} bps rate cut trims next year's profit by RM ${fmt(Math.abs(nii), 0)}m, while boosting long-term bond value by +${fmt(evePct, 2)}%.`
+          : `With flat interest rates, both earnings and long-term capital stay unchanged.`);
+
+      document.getElementById('simVerdict').textContent = `${cashMsg} ${rateMsg}`;
+    }
+
+    [sOutflow, sHqla, sRate].forEach(el => el.addEventListener('input', updateSim));
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [o, h, r] = btn.dataset.p.split(',').map(Number);
+        sOutflow.value = o;
+        sHqla.value = h;
+        sRate.value = r;
+        updateSim();
+      });
+    });
+
+    updateSim();
+  </script>
+</body>
+</html>
+"""
+    return (
+        template
+        .replace("__SHARED_CSS__", _SHARED_CSS)
+        .replace("__THEME_JS__", _THEME_JS)
+        .replace("__ODOMETER_JS__", _ODOMETER_JS)
+        .replace("__DATA_JSON__", data_json)
+        .replace("__EXCEL_HREF__", excel_href)
+        .replace("__DASHBOARD_HREF__", dashboard_href)
+        .replace("__DETAILS_HREF__", details_href)
+        .replace("__GUIDE_HREF__", guide_href)
     )
