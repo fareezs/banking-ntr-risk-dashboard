@@ -493,23 +493,46 @@ def build_interactive_html(
     recon: pd.DataFrame,
     ex: pd.DataFrame,
 ) -> list[Path]:
-    """Generate the Cloudflare-ready landing page + interactive ALCO workbench."""
+    """Generate the minimalist front page (`index.html`) and details page (`details.html`)."""
     web_mod = _load_web_dashboard()
 
     root_out = ROOT / "index.html"
     root_html = web_mod.render_dashboard_html(
         curve, p3, liq, gap, scen, dq, recon, ex,
         excel_href="outputs/Non_Traded_Risk_Management_Pack.xlsx",
+        details_href="details.html",
+        dashboard_href="index.html",
     )
     root_out.write_text(root_html, encoding="utf-8")
+
+    root_details = ROOT / "details.html"
+    root_details_html = web_mod.render_details_html(
+        curve, p3, liq, gap, scen, dq, recon, ex,
+        excel_href="outputs/Non_Traded_Risk_Management_Pack.xlsx",
+        dashboard_href="index.html",
+        details_href="details.html",
+    )
+    root_details.write_text(root_details_html, encoding="utf-8")
 
     out = OUT_DIR / "Non_Traded_Risk_Interactive_Dashboard.html"
     out_html = web_mod.render_dashboard_html(
         curve, p3, liq, gap, scen, dq, recon, ex,
         excel_href="Non_Traded_Risk_Management_Pack.xlsx",
+        details_href="Non_Traded_Risk_Details.html",
+        dashboard_href="Non_Traded_Risk_Interactive_Dashboard.html",
     )
     out.write_text(out_html, encoding="utf-8")
-    return [root_out, out]
+
+    out_details = OUT_DIR / "Non_Traded_Risk_Details.html"
+    out_details_html = web_mod.render_details_html(
+        curve, p3, liq, gap, scen, dq, recon, ex,
+        excel_href="Non_Traded_Risk_Management_Pack.xlsx",
+        dashboard_href="Non_Traded_Risk_Interactive_Dashboard.html",
+        details_href="Non_Traded_Risk_Details.html",
+    )
+    out_details.write_text(out_details_html, encoding="utf-8")
+
+    return [root_out, root_details, out, out_details]
 
 
 def generate_all_visuals() -> list[Path]:
